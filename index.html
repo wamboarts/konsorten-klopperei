@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Konsorten Klopperei</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Klopperei">
+<meta name="theme-color" content="#1a1226">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="claude:search" content="Konsorten Klopperei ist ein 2D-Kampfspiel im Pixel-Look für Handy und Tastatur, mit Story-Modus, Versus gegen Computer oder zu zweit und einem versteckten Match-3-Minispiel. Man wählt eine von zwölf Figuren, Kuscheltiere und Menschen, und kämpft in Runden mit Schlag, Tritt, Block, Spezial- und Super-Attacken in Arenen wie Bar, Werkstatt, Burg, Westernstadt und Strand. Fighting Game, Prügelspiel, Beat 'em up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rye&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--b:76px}
+html,body{margin:0;background:#120e1a;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Press Start 2P",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#wrap{position:relative;width:100%;overflow:hidden}
+#stage{position:relative;margin:0 auto;width:100%;height:56.25vw;background:#120e1a}
+#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#g{image-rendering:pixelated;image-rendering:crisp-edges}
+#t{pointer-events:none}
+#msg{position:absolute;left:0;right:0;top:42%;text-align:center;color:#b9b3c9;font-size:10px;line-height:1.8;padding:0 16px;pointer-events:none}
+#pad{position:relative;width:100%;display:none}
+body.touch.fight #pad{display:block}
+.cl{position:absolute;bottom:18px;display:grid;gap:9px;grid-template-columns:repeat(2,var(--b))}
+#cr{right:14px}
+#joy{position:absolute;left:0;top:0;bottom:0;width:52%;touch-action:none}
+#joyb{position:absolute;left:calc(var(--b)*.3);bottom:calc(var(--b)*.25 + 10px);width:calc(var(--b)*2.05);height:calc(var(--b)*2.05);border-radius:50%;background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.22);box-sizing:border-box}
+#joyb.on{background:rgba(255,255,255,.12);border-color:rgba(255,226,107,.55)}
+#joyb i{position:absolute;font-style:normal;color:rgba(255,255,255,.45);font-size:calc(var(--b)*.2)}
+.ju{left:50%;top:5%;transform:translateX(-50%)}.jd{left:50%;bottom:5%;transform:translateX(-50%)}.jl{left:6%;top:50%;transform:translateY(-50%)}.jr{right:6%;top:50%;transform:translateY(-50%)}
+#joyk{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:#6a5d8c;border:3px solid rgba(0,0,0,.6);box-shadow:0 4px 0 rgba(0,0,0,.5);box-sizing:border-box}
+#hint{position:absolute;top:16px;left:0;right:0;text-align:center;color:#8d86a3;font-size:8px;line-height:1.8;padding:0 16px}
+.k{width:var(--b);height:var(--b);padding:0;border-radius:16px;border:3px solid rgba(0,0,0,.65);background:#3b3350;color:#fff;font:inherit;font-size:calc(var(--b)*.12);line-height:1.5;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.5);touch-action:none}
+.k b{font-size:calc(var(--b)*.3);font-weight:400;display:block}
+.k.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.5);filter:brightness(1.4)}
+.ka{background:#c94f4f}.kb{background:#d98a2b}.ks{background:#3f8fd0}.kx{background:#6b5a7a}
+.ks.cd{filter:grayscale(.8) brightness(.7)}
+.kx.rdy{background:#e8b923;color:#2a1c00;animation:pl .5s infinite alternate}
+@keyframes pl{to{filter:brightness(1.35)}}
+body.land.touch.fight #pad{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}
+body.land .k{pointer-events:auto;opacity:.6}
+body.land #joy{pointer-events:auto;top:auto;height:78%;width:44%;opacity:.75}
+body.land .cl{bottom:10px}
+body.land #hint{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage"><div id="msg">Spiel lädt …</div><canvas id="g"></canvas><canvas id="t"></canvas></div>
+  <div id="pad">
+    <div id="hint">TIPP: HANDY QUER HALTEN<br>FÜR EIN GRÖSSERES BILD</div>
+    <div id="joy"><div id="joyb"><i class="ju">▲</i><i class="jd">▼</i><i class="jl">◀</i><i class="jr">▶</i><div id="joyk"></div></div></div>
+    <div class="cl" id="cr">
+      <button class="k ks" data-k="s" id="ks">SPEZIAL</button><button class="k kx" data-k="x" id="kx">SUPER</button>
+      <button class="k ka" data-k="a">SCHLAG</button><button class="k kb" data-k="b">TRITT</button>
+    </div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/hd.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/arenas.js"></script>
+<script src="js/arenas2.js"></script>
+<script src="js/fighters.js"></script>
+<script src="js/hdfigs.js"></script>
+<script src="js/game.js"></script>
+<script src="js/story.js"></script>
+<script src="js/crush.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
